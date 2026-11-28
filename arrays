@@ -1,0 +1,426 @@
+#include <iostream>
+#include <random>
+#include <vector>
+#include <chrono>   
+#include <iomanip>
+#include <cmath>
+#include <algorithm> 
+
+
+void BubbleSort(std::vector<int> &A) {
+    int N = A.size();
+    for (int i = 0; i < N-1; i++) {
+        for (int j = 0; j < N-i-1; j++) {
+            int tmp;
+            if (A[j] > A[j + 1]) {
+                tmp = A[j];
+                A[j] = A[j+1];
+                A[j+1] = tmp;
+            }
+        }
+    }
+}
+
+void InsertionSort(std::vector<int> &A) {
+    int N = A.size();
+    for (int i = 1; i < N; i++) {
+        int key = A[i];
+        int j = i - 1;
+        while (j >= 0 && A[j] > key) {
+            A[j + 1] = A[j];
+            j = j - 1;
+        }
+        A[j + 1] = key;
+    }
+}
+
+void SelectionSort(std::vector<int>& A) {
+    int N = A.size();
+    for (int i = 0; i < N - 1; i++) {
+        int minInd = i;
+        for (int j = i + 1; j < N; j++) {
+            if (A[minInd] > A[j]) {
+                minInd = j;
+            }
+        }
+        if (minInd != i) {
+            std::swap(A[i], A[minInd]);
+        }
+    }
+}
+
+void GnomeSort(std::vector<int>& A) {
+    int N = A.size();
+    int i = 0;
+    while (i < N) {
+        if (i == 0 || A[i] >= A[i - 1]) {
+            i++; 
+        } else {
+            std::swap(A[i], A[i - 1]);
+            i--;
+        }
+    }
+}
+
+void merge(std::vector<int>& A, int l, int mid, int r) {
+    int N1 = mid - l + 1;
+    int N2 = r - mid;
+    std::vector<int> L(N1), R(N2);
+
+    for (int i = 0; i < N1; i++) L[i] =  A[l + i];
+    for (int j = 0; j < N2; j++) R[j] = A[mid + 1 + j];
+
+    int i = 0, j = 0;
+    int k = l;
+
+    while (i < N1 && j < N2) {
+        if (L[i] <= R[j]) {
+            A[k] = L[i];
+            i++;
+        } else {
+            A[k] = R[j];
+            j++;
+        }
+        k++;
+    }
+    while (i < N1) { A[k] = L[i]; i++; k++; }
+    while (j < N2) { A[k] = R[j]; j++; k++; }
+}
+
+void MergeSort(std::vector<int>& A, int l, int r) {  
+    if (l >= r) return;
+    int mid = (l + r)/2;
+    MergeSort(A, l, mid);
+    MergeSort(A, mid + 1, r);
+    merge(A, l, mid, r);
+}
+
+void Display(std::vector<int>& A) {
+    int N = A.size();
+    for (int i = 0; i < N; i++) {
+        std::cout << A[i] << " ";
+        if ((i + 1) % 20 == 0) std::cout << std::endl;    
+    }
+    std::cout << std::endl;
+}
+
+int main() {
+    int N = 100, choice;
+    std::vector<int> A(N, 0);
+    std::vector<int> original(N, 0);
+    bool isFilled = false;
+
+    while (true) {
+        std::cout << "1. Заполнить массив (ручное/случайное)\n";
+        std::cout << "2. Исходный массив, все сортировки и их время\n";
+        std::cout << "3. Поиск Min/Max (отсорт. и неотсорт. массивы)\n";
+        std::cout << "4. Среднее значение и поиск элементов, равных ему\n";
+        std::cout << "5. Подсчет элементов массива, меньших а\n";
+        std::cout << "6. Подсчет элементов массива, больших b\n";
+        std::cout << "7. Поиск числа в массиве (перебор и бинарный)\n";
+        std::cout << "8. Обмен элементов по индексам\n";
+        std::cout << "41. [ИНД. ЗАДАНИЕ] Проверка на палиндром\n";
+        std::cout << "0. Выход\n";
+        std::cout << "Ответ: ";
+        std::cin >> choice;
+
+
+        if (choice == 0) {
+            std::cout << "Выход из программы.\n";
+            break;
+        }
+
+        if (!isFilled && choice != 1) {
+            std::cout << "\nСначала заполните массив (пункт 1)!\n" << std::endl;
+            continue;
+        }
+
+        switch(choice) {
+            case 1: {
+                int fillChoice;
+                std::cout << "\n1 - ручное задание\n2 - случайное задание\nОтвет: ";
+                std::cin >> fillChoice;
+                while (fillChoice != 1 && fillChoice != 2) {
+                    std::cout << "Такого выбора не существует! Попробуйте снова!\nОтвет: ";
+                    std::cin >> fillChoice;
+                }
+
+                if (fillChoice == 1) {
+                    for (int i = 0; i < N; i++) {
+                        int tmp;
+                        std::cout << "Введите значение A[" << i + 1 << "] = ";
+                        std::cin >> tmp;
+                        while (tmp < -99 || tmp > 99) {
+                            std::cout << "Ошибка ввода! Значение вне диапазона!\nПопробуйте снова. Введите A[" << i + 1 << "] = ";
+                            std::cin >> tmp;
+                        }
+                        A[i] = tmp;
+                    }
+                } else {
+                    std::mt19937 gen(std::random_device{}());
+                    std::uniform_int_distribution<> d(-99, 99);
+                    for (int i = 0; i < N; i++) {
+                        A[i] = d(gen);
+                    }
+                    std::cout << "\nМассив заполнен случайно!" << std::endl;
+                }
+                original = A;
+                isFilled = true;
+                break;
+            }
+
+            case 2: {
+                std::cout << "\n2. Исходный массив, все сортировки и их время" << std::endl;
+                std::cout << "Исходный массив: " << std::endl;
+                Display(A);
+
+                A = original; 
+                auto t1 = std::chrono::steady_clock::now();
+                BubbleSort(A);
+                auto t2 = std::chrono::steady_clock::now();
+                auto time_bubble = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+                std::cout << "Сортировки (4 простые, 1 быстрая):\nBubble Sort:    " << std::setw(6) << time_bubble << " нс" << std::endl;
+
+                A = original;
+                t1 = std::chrono::steady_clock::now();
+                InsertionSort(A);
+                t2 = std::chrono::steady_clock::now();
+                auto time_insertion = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+                std::cout << "Insertion Sort: " << std::setw(6) << time_insertion << " нс" << std::endl;
+
+                A = original;
+                t1 = std::chrono::steady_clock::now();
+                SelectionSort(A);
+                t2 = std::chrono::steady_clock::now();
+                auto time_selection = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+                std::cout << "Selection Sort: " << std::setw(6) << time_selection << " нс" << std::endl;
+
+                A = original;
+                t1 = std::chrono::steady_clock::now();
+                GnomeSort(A);
+                t2 = std::chrono::steady_clock::now();
+                auto time_gnome = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+                std::cout << "Gnome Sort:     " << std::setw(6) << time_gnome << " нс" << std::endl;
+
+                A = original;
+                t1 = std::chrono::steady_clock::now();
+                MergeSort(A, 0, A.size() - 1);
+                t2 = std::chrono::steady_clock::now();
+                auto time_merge = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+                std::cout << "Merge Sort:     " << std::setw(6) << time_merge << " нс" << std::endl;
+
+                std::cout << "\nОтсортированный массив (результат Merge Sort): " << std::endl;
+                Display(A);
+                std::cout << std::endl;
+                break;
+            }
+
+            case 3: {
+                auto t1 = std::chrono::steady_clock::now();
+                int MinValue = original[0];
+                for (int i = 0; i < N; i++) {
+                    if (original[i] < MinValue) MinValue = original[i];
+                }
+                int MaxValue = original[0];
+                for (int i = 0; i < N; i++) {
+                    if (original[i] > MaxValue) MaxValue = original[i];
+                }
+                auto t2 = std::chrono::steady_clock::now();
+                auto time_unsorted = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+
+                std::cout << "\n3. Поиск Min/Max (отсорт. и неотсорт. массивы)\n";
+                std::cout << "Поиск в неотсортированном массиве" << std::endl;
+                std::cout << "Min: " << MinValue << ", Max: " << MaxValue << std::endl;
+                std::cout << "Время поиска: " << time_unsorted << " нс" << std::endl;
+
+                std::sort(A.begin(), A.end());
+
+                t1 = std::chrono::steady_clock::now();
+                int MinFast = A[0];
+                int MaxFast = A[N - 1];
+                t2 = std::chrono::steady_clock::now();
+                auto time_sorted_fast = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+
+                std::cout << "\nПоиск в отсортированном массиве" << std::endl;
+                std::cout << "Min: " << MinFast << ", Max: " << MaxFast << std::endl;
+                std::cout << "Время поиска: " << time_sorted_fast << " нс\n\n" << std::endl;
+                break;
+            }
+
+            case 4: {
+                int MinValue = original[0], MaxValue = original[0];
+                for (int i = 0; i < N; i++) {
+                    if (original[i] < MinValue) MinValue = original[i];
+                    if (original[i] > MaxValue) MaxValue = original[i];
+                }
+                int averageValue = std::round((MinValue + MaxValue) / 2.0);
+
+                std::vector<int> indexes(N);
+                int count = 0;               
+
+                auto t1 = std::chrono::steady_clock::now();
+                for (int i = 0; i < N; i++) {
+                    if (original[i] == averageValue) {
+                        indexes[count] = i;  
+                        count++;             
+                    }
+                }
+                auto t2 = std::chrono::steady_clock::now();
+                auto time_average_search = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+
+                std::cout << "\n4. Среднее значение и поиск элементов, равных ему\n";
+                std::cout << "Min: " << MinValue << ", Max: " << MaxValue << std::endl;
+                std::cout << "Среднее значение (округленное): " << averageValue << std::endl;
+                std::cout << "Количество таких элементов: " << count << std::endl;
+                std::cout << "Индексы этих элементов: ";
+
+                if (count == 0) { 
+                    std::cout << "не найдено" << std::endl;
+                } else {
+                    for (int i = 0; i < count; i++) { 
+                        std::cout << indexes[i] << " ";
+                    }
+                    std::cout << std::endl;
+                }
+                std::cout << "Время поиска: " << time_average_search << " нс\n\n" << std::endl;
+                break;
+            }
+
+            case 5: {
+                int a;
+                std::cout << "\n5. Подсчет элементов массива, меньших а" << std::endl;
+                std::cout << "Введите число a (ищем элементы меньше a): ";
+                std::cin >> a;
+                while (a < -99 || a > 99) {
+                    std::cout << "Ошибка ввода! Значение вне диапазона!\nПопробуйте еще раз: ";
+                    std::cin >> a;
+                }
+                int countA = 0;
+                for (int i = 0; i < N; i++) {
+                    if (A[i] < a) countA++;
+                }
+                std::cout << "Количество элементов < " << a << ": " << countA << std::endl;
+                std::cout << std::endl;
+                std::cout << std::endl;
+                break;
+            }
+
+            case 6: {
+                int b;
+                std::cout << "\n6. Подсчет элементов массива, больших b" << std::endl;
+                std::cout << "Введите число b (ищем элементы больше b): ";
+                std::cin >> b;
+                while (b < -99 || b > 99) {
+                    std::cout << "Ошибка ввода! Значение вне диапазона!\nПопробуйте еще раз: ";
+                    std::cin >> b;
+                }
+                int countB = 0;
+                for (int i = 0; i < N; i++) {
+                    if (A[i] > b) countB++;
+                }
+                std::cout << "Количество элементов > " << b << ": " << countB << std::endl;
+                std::cout << std::endl;
+                std::cout << std::endl;
+                break;
+            }
+
+            case 7: {
+                int searchNum;
+                std::cout << "\n7. Поиск числа в массиве (перебор и бинарный)" << std::endl;
+                std::cout << "Введите число для поиска: ";
+                std::cin >> searchNum;
+                while (searchNum < -99 || searchNum > 99) {
+                    std::cout << "Ошибка ввода! Значение вне диапазона!\nПопробуйте еще раз: ";
+                    std::cin >> searchNum;
+                }
+
+                auto t1 = std::chrono::steady_clock::now();
+                bool foundLinear = false;
+                for (int i = 0; i < N; i++) {
+                    if (A[i] == searchNum) {
+                        foundLinear = true;
+                        break; 
+                    }
+                }
+                auto t2 = std::chrono::steady_clock::now();
+                auto time_linear = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+
+                std::cout << "\n[Перебор] Число " << searchNum;
+                if (foundLinear == true) std::cout << " НАЙДЕНО";
+                else std::cout << " НЕ НАЙДЕНО";
+                std::cout << "\n[Перебор] Время: " << time_linear << " нс" << std::endl;
+
+                // Чтобы избежать ошибки, если пользователь поменял элементы, скопируем и отсортируем временно
+                std::vector<int> sortedA = A;
+                std::sort(sortedA.begin(), sortedA.end());
+
+                t1 = std::chrono::steady_clock::now();
+                bool foundBinary = std::binary_search(sortedA.begin(), sortedA.end(), searchNum);
+                t2 = std::chrono::steady_clock::now();
+                auto time_binary = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+
+                std::cout << "\n[Бинарный поиск] Число " << searchNum;
+                if (foundBinary == true) std::cout << " НАЙДЕНО";
+                else std::cout << " НЕ НАЙДЕНО";
+                std::cout << "\n[Бинарный поиск] Время: " << time_binary << " нс\n\n" << std::endl;
+                break;
+            }
+
+            case 8: {
+                int idx1, idx2;
+                std::cout << "\n8. Обмен элементов по индексам" << std::endl;
+                std::cout << "Введите индекс первого элемента (от 0 до " << N - 1 << "): ";
+                std::cin >> idx1;
+                while (idx1 < 0 || idx1 >= N) {
+                    std::cout << "Ошибка! Индекс вне диапазона.\nВведите снова: ";
+                    std::cin >> idx1;
+                }
+
+                std::cout << "Введите индекс второго элемента (от 0 до " << N - 1 << "): ";
+                std::cin >> idx2;
+                while (idx2 < 0 || idx2 >= N) {
+                    std::cout << "Ошибка! Индекс вне диапазона.\nВведите снова: ";
+                    std::cin >> idx2;
+                }
+
+                std::cout << "\nЭлементы до обмена: A[" << idx1 << "] = " << A[idx1] 
+                          << ", A[" << idx2 << "] = " << A[idx2] << std::endl;
+
+                auto t1 = std::chrono::steady_clock::now();
+                std::swap(A[idx1], A[idx2]);
+                auto t2 = std::chrono::steady_clock::now();
+                auto time_swap = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1).count();
+
+                std::cout << "Элементы после обмена: A[" << idx1 << "] = " << A[idx1] 
+                          << ", A[" << idx2 << "] = " << A[idx2] << std::endl;
+                std::cout << "Время обмена: " << time_swap << " нс\n\n" << std::endl;
+                break;
+            }
+
+            case 41: {
+                std::cout << "\n41. Индивидуальное задание \nЯвляется ли массив палиндромом?" << std::endl;
+                bool isPalindrome = true;
+                for (int i = 0; i < N / 2; i++) {
+                    if (A[i] != A[N - 1 - i]) {
+                        isPalindrome = false;
+                        break; 
+                    }
+                }
+
+                if (isPalindrome) {
+                    std::cout << "Результат: ДА.\n\n";
+                    std::cout << std::endl;
+                } else {
+                    std::cout << "Результат: НЕТ.\n\n";
+                    std::cout << std::endl;
+                }
+                break;
+            }
+            default:
+                std::cout << "Такого пункта нет!\n\n";
+                std::cout << std::endl;
+        }
+    }
+
+    return 0;
+}
